@@ -10,6 +10,9 @@ export const MAX_LEASES_PER_IP = Number(process.env.MAX_LEASES_PER_IP) || 8;   /
 export const LEASE_MAX_MINUTES = 360;     // beat stops extending a lease six hours after it was taken
 export const COOLDOWN_MINUTES = 60;       // a unit released as other/out_of_time is not re-offered to that handle
 export const DESK_PER_MINUTE = Number(process.env.DESK_PER_MINUTE) || 20;   // per IP (the env override is for tests)
+// Handles that exist only to test the hub (the canary's machine account): they work like any other, but stay off the
+// public leaderboard, counts and feeds. Comma-separated GitHub logins in the HIDDEN_HANDLES environment variable.
+export const hiddenHandles = () => (process.env.HIDDEN_HANDLES || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 export const FLOOR_POINTS = 10;
 export const PRICE = { warmup: 10, solid: 30, hard: 80, open: 200 };
 export const RELEASE_REASONS = ['submitted', 'insufficient_evidence', 'claim_seems_false', 'claim_ill_posed', 'needs_split', 'out_of_time', 'other'];

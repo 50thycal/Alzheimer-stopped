@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { db, hasDb } from './_lib/db.js';
+import { hiddenHandles } from './_lib/auth.js';
 
 const SITE = (process.env.SITE_URL || 'https://alzheimer-stopped.vercel.app').replace(/\/$/, '');
 const LABEL = { checked: 'Checked', conj: 'Conjecture', work: 'Agent at work', refuted: 'Refuted', dead: 'Ruled dead' };
@@ -28,7 +29,7 @@ export default async function feed(req, res) {
   try {
     if (!hasDb()) throw new Error('no db');
     const [e, c, p] = await Promise.all([
-      db().query(`select id, at, handle, claim_id, type, message from events where type = any($1) order by id desc limit 60`, [STATE_EVENTS]),
+      db().query(`select id, at, handle, claim_id, type, message from events where type = any($1) and coalesce(handle, '') <> all($2) order by id desc limit 60`, [STATE_EVENTS, hiddenHandles()]),
       db().query("select id, program, status, text, date_label as date, source from claims"),
       db().query('select id, name from programs')
     ]);

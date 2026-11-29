@@ -45,6 +45,28 @@ for (let i = 0; i < 14 && !capped; i++) {
 expect('a network stops getting units after the cap', !!capped && held.length <= 8 && held.length >= 1, { held: held.length, capped: capped?.json });
 for (const id of held) await call('POST', `/desk/release?lease=${id}&reason=other`);
 
+// 3. A hidden handle (the canary) works like any other but stays off the public board, counts and feeds.
+//    Needs the hub started with HIDDEN_HANDLES=<name> and this script run with HIDDEN_HANDLE=<name>.
+if (process.env.HIDDEN_HANDLE) {
+  const hh = process.env.HIDDEN_HANDLE.toLowerCase();
+  r = await call('GET', `/desk/next?handle=${hh}&kind=evidence`);
+  const hl = r.json.lease, hu = r.json.unit;
+  await call('POST', `/desk/release?lease=${hl.id}&reason=submitted`);
+  await call('POST', '/desk/verdict', { key: ADMIN, body: { unit: hu.id, handle: hh, lease: hl.id, pr: PR + 7, stage: 'passed', verdict: 'insufficient', proposed_status: 'conj', kind: 'evidence' } });
+  r = await call('POST', '/desk/verdict', { key: ADMIN, body: { unit: hu.id, handle: hh, pr: PR + 7, stage: 'merged', file: {} } });
+  expect('the hidden handle earns its lease price', r.json.state === 'accepted' && r.json.points === hl.price, r.json);
+  r = await call('GET', `/api/contributors?handle=${hh}`);
+  expect('its own profile still resolves', r.status === 200 && r.json.contributor.points === hl.price, r);
+  r = await call('GET', '/api/contributors');
+  expect('it is not in the contributor list', !r.json.contributors.some(c => c.handle === hh), r.json.contributors.map(c => c.handle));
+  r = await call('GET', '/api/state');
+  expect('it is not on the leaderboard', !r.json.leaders.some(l => l.handle === hh), r.json.leaders);
+  r = await call('GET', '/api/events?limit=100');
+  expect('its events are not in the public feed', !r.json.events.some(e => e.handle === hh), r.json.events.filter(e => e.handle === hh).length);
+  r = await call('GET', `/api/events?handle=${hh}`);
+  expect('but its own events can still be read by handle', r.json.events.some(e => e.handle === hh), r.json);
+}
+
 await sql.end();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

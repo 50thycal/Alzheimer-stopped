@@ -30,6 +30,13 @@ shown="$($A show "$id" 2>&1)"
 ok "show prints one line per field, plain ASCII" "$([ "$(printf '%s\n' "$shown" | wc -l)" = 8 ] && ! printf '%s' "$shown" | LC_ALL=C grep -q -P '[^\x20-\x7e\n]' && echo 0 || echo 1)" "$shown"
 ok "show caps long desk text" "$([ "$(printf '%s\n' "$shown" | grep '^CLAIM' | wc -c)" -lt 700 ] && echo 0 || echo 1)"
 
+# The canary's answer: the same fill-in script the canary uses must produce a file the checker passes.
+cp "units/$id.json" "$T/skeleton.json"
+node tools/canary-fill.mjs "units/$id.json" >/dev/null 2>&1
+out="$($A check "$id" 2>&1)"; rc=$?
+ok "the canary's fill-in produces a file the checker passes" "$([ $rc = 0 ] && printf '%s' "$out" | grep -q PASSED && echo 0 || echo 1)" "$out"
+cp "$T/skeleton.json" "units/$id.json"
+
 # Give it back (no cooldown for this reason), take the same unit again: the old file must get the NEW lease.
 $A release "$id" insufficient_evidence >/dev/null 2>&1
 out="$($A next --unit "$id" 2>&1)"; rc=$?
