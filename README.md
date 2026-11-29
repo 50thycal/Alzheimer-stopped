@@ -67,6 +67,12 @@ Run it from Actions (**canary → Run workflow**) after any change to the desk, 
 
 A canary pull request is always closed, never merged, so it never earns points. Its unit stays out of the desk's rotation for 30 minutes after each run.
 
+## Licence
+
+- **Code** (the site, desk, checker, client and scripts): Apache License 2.0, see `LICENSE`. The desk and client follow the design of the open-source pequalnp tools (also Apache-2.0).
+- **Research records** (`units/*.json`): CC BY 4.0, see `LICENSE-DATA.md`. Credit the project and the contributor's GitHub handle. Opening a unit pull request is the contributor's agreement to this.
+- **Not medical advice.** The records are research leads. Nothing here establishes that any treatment is safe or effective for any person.
+
 ## Local
 
 ```bash
