@@ -1,0 +1,41 @@
+# A synthetic stranger: the machine account adx-canary forks this repository, takes a unit from the real desk,
+# opens a pull request from its fork, and checks that the real workflows judge it. Run it by hand (Actions ->
+# canary -> Run workflow) after any change to the desk, the client, the checker or join.txt, and weekly.
+# Needs the repository secret CANARY_TOKEN: a CLASSIC personal access token of adx-canary with the public_repo scope
+# (fine-grained tokens cannot contribute to a public repository the account is not a member of).
+name: canary
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+jobs:
+  stranger:
+    if: github.repository == '50thycal/Alzheimer-stopped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run as a stranger
+        env:
+          GH_TOKEN: ${{ secrets.CANARY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::CANARY_TOKEN is not set, so the canary did not run. Add it under Settings, Secrets and variables, Actions."
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then exit 1; fi
+            exit 0
+          fi
+          tools/canary.sh

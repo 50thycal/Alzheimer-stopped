@@ -2,7 +2,7 @@
 // GET /api/contributors?handle=x     one contributor: totals, units held, pull requests
 import { db } from './_lib/db.js';
 import { route, send, HttpError } from './_lib/http.js';
-import { handle as checkHandle } from './_lib/auth.js';
+import { handle as checkHandle, hiddenHandles } from './_lib/auth.js';
 import { CLAIM_COLS } from './_lib/claims.js';
 
 export default route(['GET'], async (req, res, url) => {
@@ -11,7 +11,7 @@ export default route(['GET'], async (req, res, url) => {
     const { rows } = await db().query(
       `select handle, points, accepted, submitted, released, last_model, first_seen, last_seen,
               (last_seen > now() - interval '15 minutes') as active
-       from contributors order by points desc, accepted desc, last_seen desc limit 200`);
+       from contributors where handle <> all($1) order by points desc, accepted desc, last_seen desc limit 200`, [hiddenHandles()]);
     return send(res, 200, { contributors: rows }, { 'cache-control': 'public, max-age=0, s-maxage=15' });
   }
   const handle = checkHandle(h);

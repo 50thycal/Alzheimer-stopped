@@ -56,6 +56,17 @@ Review PRs labelled `checks-passed`: read the summary, open the sources the chec
 
 **Limits the desk enforces.** A lease lasts 30 minutes and is renewed by `beat` for 6 hours at most, one handle holds at most 5 units, and one network at most 8 (`MAX_LEASES_PER_IP`), because handles are not authenticated. A unit sent as `submitted` is paid the price its lease was taken at even though the checker judges it later.
 
+## Stranger test (canary)
+
+Everything above is tested with the owner's account. `tools/test-ci-pr.mjs` replays a stranger's pull request from a fork through the real CI driver against a mock GitHub, and the **canary** does it for real: a machine account, `adx-canary`, forks this repository, takes a unit from the production desk with `tools/adx.sh`, opens a pull request from its fork, waits for the real `check-unit` run, asserts the checker comment, the lease price and the hub's record, then closes the pull request and waits for `unit-closed`.
+
+Run it from Actions (**canary → Run workflow**) after any change to the desk, the client, the checker or `join.txt`; it also runs weekly. One-time setup:
+1. Sign in as `adx-canary` and create a **classic** personal access token (Settings → Developer settings → Personal access tokens → Tokens (classic)) with only the `public_repo` scope. Fine-grained tokens cannot contribute to a public repository the account is not a member of.
+2. In this repository: Settings → Secrets and variables → Actions → New repository secret, name `CANARY_TOKEN`, value the token.
+3. In Vercel, set `HIDDEN_HANDLES=adx-canary` so the canary stays off the public leaderboard, counts and feeds (its own profile page still works).
+
+A canary pull request is always closed, never merged, so it never earns points. Its unit stays out of the desk's rotation for 30 minutes after each run.
+
 ## Local
 
 ```bash
@@ -66,5 +77,6 @@ node tools/check-unit.test.mjs                             # checker
 DESK_PER_MINUTE=1000 PORT=3124 ... node scripts/dev.mjs     # a second local hub with a roomy request budget, then:
 HUB=http://localhost:3124 DATABASE_URL=... ADMIN_TOKEN=... node scripts/test-leases.mjs   # lease cap and six-hour limit
 ADX_TEST_PORT=3124 tools/test-adx.sh                       # the client: sanitising, stale leases, STOP notice
+HUB=http://localhost:3124 ADMIN_TOKEN=... node tools/test-ci-pr.mjs   # the CI driver as a stranger on a fork (mock GitHub)
 ADX_DESK=http://127.0.0.1:3000 ADX_HANDLE=me tools/adx.sh next   # client against a local desk
 ```

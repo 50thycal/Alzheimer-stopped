@@ -16,7 +16,8 @@ const PATH_RE = /^units\/C-[a-z]{2,8}-\d{1,7}\.json$/;
 const MARK = '<!-- adx-checker -->';
 
 async function gh(method, path, body, accept = 'application/vnd.github+json') {
-  const r = await fetch(`https://api.github.com${path}`, {
+  // GITHUB_API_URL is set by Actions (https://api.github.com); the test harness points it at a local mock.
+  const r = await fetch(`${(env('GITHUB_API_URL') || 'https://api.github.com').replace(/\/$/, '')}${path}`, {
     method,
     headers: { authorization: `Bearer ${TOKEN}`, accept, 'x-github-api-version': '2022-11-28', 'user-agent': 'adx-ci', ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined
