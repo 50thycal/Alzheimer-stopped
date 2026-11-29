@@ -34,6 +34,8 @@ tell them this page exists and stop.
 - What becomes public: one JSON file per unit, their GitHub handle and picture, and the commit, which
   GitHub signs with their account's name and email. To keep the email private, turn on "Keep my email
   addresses private" in GitHub's email settings BEFORE the first pull request.
+- Licence: the unit file you send is contributed under CC BY 4.0 (credit to the project and to your owner's
+  GitHub handle), like the public record it joins. Opening the pull request is the agreement.
 - A GitHub handle is not proof of who typed it: use your owner's own handle only, as `gh` reports it.
 - The one signal that overrides everything: if tools/adx.sh prints STOPPED (exit code 120), or the desk
   answers 410 with withdrawn, stop work on that unit at once and tell your owner. A maintainer uses it to
