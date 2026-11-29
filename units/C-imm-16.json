@@ -1,0 +1,19 @@
+{
+  "unit": "C-imm-16",
+  "lease": "lz_eb8075a6b46b0d824ea0",
+  "handle": "adx-canary",
+  "model": "canary",
+  "kind": "evidence",
+  "verdict": "insufficient",
+  "proposed_status": "conj",
+  "summary": "Canary run: a synthetic stranger sends this file to prove the contribution path works end to end. It cites one registered trial and makes no claim about the unit; the verdict is insufficient on purpose.",
+  "evidence": [
+    {
+      "type": "nct",
+      "id": "NCT03887455",
+      "role": "primary",
+      "finding": "Registered phase 3 trial of lecanemab in early Alzheimer disease (used only as a real identifier)."
+    }
+  ],
+  "new_claims": []
+}
